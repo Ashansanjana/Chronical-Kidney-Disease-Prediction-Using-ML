@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Kidney Disease Predictor</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;600&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome Icons -->
+  <script src="https://kit.fontawesome.com/a2e0a6a6e4.js" crossorigin="anonymous"></script>
+
+  <style>
+    body {
+      font-family: 'Roboto', sans-serif;
+      background: linear-gradient(135deg, #6a11cb, #2575fc);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0;
+      padding: 10px;
+    }
+    .container {
+      background: #fff;
+      padding: 25px 30px;
+      border-radius: 12px;
+      box-shadow: 0px 4px 20px rgba(0,0,0,0.15);
+      width: 100%;
+      max-width: 480px;
+      animation: fadeIn 0.6s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #333;
+    }
+    .form-group {
+      margin-bottom: 15px;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+    .input-icon {
+      position: relative;
+    }
+    .input-icon input,
+    .input-icon select {
+      width: 100%;
+      padding: 10px 35px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+      outline: none;
+      box-sizing: border-box;
+    }
+    .input-icon i {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #888;
+    }
+    input:focus, select:focus {
+      border-color: #2575fc;
+      box-shadow: 0 0 4px rgba(37, 117, 252, 0.5);
+    }
+    button {
+      margin-top: 15px;
+      width: 100%;
+      padding: 12px;
+      background-color: #2575fc;
+      color: #fff;
+      font-weight: bold;
+      font-size: 16px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    button:hover {
+      background-color: #1a5cd8;
+    }
+    .result-box {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 8px;
+      font-size: 15px;
+      text-align: center;
+      font-weight: bold;
+      animation: fadeIn 0.5s ease-in-out;
+    }
+    .result-ckd {
+      background: #ffe5e5;
+      color: #b30000;
+      border: 1px solid #ffcccc;
+    }
+    .result-notckd {
+      background: #e6ffe6;
+      color: #006600;
+      border: 1px solid #b3ffb3;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2><i class="fas fa-vials"></i> Kidney Disease Prediction</h2>
+    <form id="form">
+      <div class="form-group">
+        <label>Specific Gravity</label>
+        <div class="input-icon">
+          <i class="fas fa-tint"></i>
+          <input name="specific_gravity" type="number" step="0.001" value="1.02" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Haemoglobin</label>
+        <div class="input-icon">
+          <i class="fas fa-heartbeat"></i>
+          <input name="haemoglobin" type="number" step="0.1" value="15.0" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Packed Cell Volume</label>
+        <div class="input-icon">
+          <i class="fas fa-vial"></i>
+          <input name="packed_cell_volume" type="number" step="1" value="45" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Diabetes Mellitus</label>
+        <div class="input-icon">
+          <i class="fas fa-syringe"></i>
+          <select name="diabetes_mellitus">
+            <option value="0">No</option>
+            <option value="1">Yes</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Albumin</label>
+        <div class="input-icon">
+          <i class="fas fa-flask"></i>
+          <input name="albumin" type="number" step="0.1" value="0.0" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Hypertension</label>
+        <div class="input-icon">
+          <i class="fas fa-stethoscope"></i>
+          <select name="hypertension">
+            <option value="0">No</option>
+            <option value="1">Yes</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="submit"><i class="fas fa-check-circle"></i> Predict</button>
+    </form>
+
+    <div id="result" class="result-box" style="display:none;"></div>
+  </div>
+
+  <script>
+    const form = document.getElementById('form');
+    const resultBox = document.getElementById('result');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      resultBox.style.display = "none";
+      resultBox.textContent = "Loading...";
+
+      const fd = new FormData(form);
+      const payload = {
+        specific_gravity: parseFloat(fd.get('specific_gravity')),
+        haemoglobin: parseFloat(fd.get('haemoglobin')),
+        packed_cell_volume: parseFloat(fd.get('packed_cell_volume')),
+        diabetes_mellitus: parseInt(fd.get('diabetes_mellitus')),
+        albumin: parseFloat(fd.get('albumin')),
+        hypertension: parseInt(fd.get('hypertension')),
+      };
+
+      try {
+        const res = await fetch('http://localhost:5000/predict', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        resultBox.style.display = "block";
+
+        if (data.prediction && data.prediction.toLowerCase().includes("ckd")) {
+          resultBox.className = "result-box result-ckd";
+          resultBox.textContent = `⚠️ Prediction: ${data.prediction}\nConfidence: ${data.probability ? (data.probability * 100).toFixed(2) + "%" : "N/A"}`;
+        } else {
+          resultBox.className = "result-box result-notckd";
+          resultBox.textContent = `✅ Prediction: ${data.prediction}\nConfidence: ${data.probability ? (data.probability * 100).toFixed(2) + "%" : "N/A"}`;
+        }
+      } catch (error) {
+        resultBox.style.display = "block";
+        resultBox.className = "result-box result-ckd";
+        resultBox.textContent = "❌ Error connecting to backend!";
+      }
+    });
+  </script>
+</body>
+</html>
